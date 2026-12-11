@@ -1,0 +1,5 @@
+# Local Python environment
+.venv/
+
+# Image dataset
+dataset/
