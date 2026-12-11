@@ -129,7 +129,7 @@ class BlueberryDetector:
         return DetectionResult(rgb_image, muffin_mask, raw_mask, clean_mask, detections)
 
     def _segment_muffin(self, lab: np.ndarray) -> np.ndarray:
-        """Isolate the muffin via chromatic distance from the table, then convex hull."""
+        """Isolate the muffin via chromatic distance from the table, then enclosing circle."""
         cfg = self.config
         h, w = lab.shape[:2]
         lab_f = cv2.GaussianBlur(lab, (5, 5), 0).astype(np.float32)
@@ -149,17 +149,13 @@ class BlueberryDetector:
 
         chroma_dist = np.hypot(lab_f[:, :, 1] - bg_ab[0], lab_f[:, :, 2] - bg_ab[1])
 
-        # Use Otsu on chroma distance with a minimum floor so empty/low-contrast images don't explode.
-        chroma_u8 = np.clip(chroma_dist * 2.0, 0, 255).astype(np.uint8)
-        otsu_thresh, _ = cv2.threshold(chroma_u8, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-        effective_thresh = max(cfg.muffin_chroma_min, otsu_thresh / 2.0)
+        # Use muffin_chroma_min directly instead of Otsu so the shaded right slope isn't lost.
+        dough_mask = (chroma_dist >= cfg.muffin_chroma_min).astype(np.uint8) * 255
 
-        dough_mask = (chroma_dist >= effective_thresh).astype(np.uint8) * 255
         crumb_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
         close_kernel = cv2.getStructuringElement(
             cv2.MORPH_ELLIPSE, (cfg.muffin_kernel, cfg.muffin_kernel)
         )
-        # Tiny open removes crumbs without shaving off thin dough rims near edge berries.
         dough_mask = cv2.morphologyEx(dough_mask, cv2.MORPH_OPEN, crumb_kernel)
         dough_mask = cv2.morphologyEx(dough_mask, cv2.MORPH_CLOSE, close_kernel)
 
@@ -167,9 +163,15 @@ class BlueberryDetector:
         muffin_region = np.zeros_like(dough_mask)
         if contours:
             largest = max(contours, key=cv2.contourArea)
-            # Convex hull spans across concave rim indentations where edge berries sit.
-            hull = cv2.convexHull(largest)
-            cv2.drawContours(muffin_region, [hull], -1, 255, thickness=cv2.FILLED)
+            # Reconstruct the full circular silhouette across wide rim blueberries.
+            (cx, cy), radius = cv2.minEnclosingCircle(largest)
+            cv2.circle(
+                muffin_region,
+                (int(round(cx)), int(round(cy))),
+                int(round(radius)),
+                255,
+                thickness=cv2.FILLED,
+            )
 
         return muffin_region
 
