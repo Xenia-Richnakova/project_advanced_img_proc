@@ -1,1 +1,2 @@
 napari[all]
+opencv-python

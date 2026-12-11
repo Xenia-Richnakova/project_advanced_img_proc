@@ -29,3 +29,32 @@ Choose the folder containing the photos. Use the buttons or keyboard shortcuts:
 The first number defaults to `01`; change it if you want to start at `02`.
 The tool preserves the original extension and refuses to overwrite an existing
 file.
+
+## Blueberry detector
+
+The object-oriented [blueberry_detector.py](./blueberry_detector.py) detects
+blueberry-like blue/purple regions using HSV segmentation, morphology and
+contour filtering.
+
+Run the visual demo:
+
+```bash
+python blueberry_detector.py --image path/to/muffin.jpg
+```
+
+For evaluation, create `ground_truth.csv`:
+
+```csv
+image,count
+01_OK.jpg,7
+02_ERROR.jpg,3
+```
+
+Then run:
+
+```bash
+python blueberry_detector.py --folder dataset --ground-truth ground_truth.csv
+```
+
+Useful experiment parameters are `--hue-min`, `--hue-max`, `--min-area`,
+`--max-area`, `--min-circularity` and `--kernel`.
