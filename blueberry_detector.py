@@ -53,6 +53,11 @@ class BlueberryDetectorConfig:
     max_area_ratio: float = 0.30
     min_circularity: float = 0.18
 
+    # Shadow rejection: crescent shape + matte surface texture
+    min_solidity: float = 0.72
+    max_aspect_ratio: float = 4.0
+    min_texture: float = 2.5
+
 
 @dataclass(frozen=True)
 class BlueberryDetection:
@@ -116,7 +121,7 @@ class BlueberryDetector:
         lab = cv2.cvtColor(work_rgb, cv2.COLOR_RGB2LAB)
         muffin_mask_work = self._segment_muffin(lab)
         raw_mask_work, clean_mask_work = self._segment_blueberries(lab, muffin_mask_work)
-        detections = self._find_detections(clean_mask_work, muffin_mask_work, scale)
+        detections = self._find_detections(clean_mask_work, muffin_mask_work, lab, scale)
 
         # Map masks back to original resolution so they match ground-truth masks 1:1.
         if scale < 1.0:
@@ -225,7 +230,11 @@ class BlueberryDetector:
         return filled
 
     def _find_detections(
-        self, mask: np.ndarray, muffin_mask: np.ndarray, scale: float
+        self,
+        mask: np.ndarray,
+        muffin_mask: np.ndarray,
+        lab: np.ndarray,
+        scale: float,
     ) -> List[BlueberryDetection]:
         cfg = self.config
         muffin_area = float(np.count_nonzero(muffin_mask))
@@ -235,11 +244,16 @@ class BlueberryDetector:
         min_area = muffin_area * cfg.min_area_ratio
         max_area = muffin_area * cfg.max_area_ratio
 
+        # High-pass lightness map: ignores smooth shadow gradients, highlights berry skin texture.
+        l_chan = lab[:, :, 0].astype(np.float32)
+        high_freq = np.abs(l_chan - cv2.GaussianBlur(l_chan, (9, 9), 0))
+        erode_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         detections: List[BlueberryDetection] = []
         inv_scale = 1.0 / scale
 
-        for contour in contours:
+        for i, contour in enumerate(contours):
             area_work = float(cv2.contourArea(contour))
             if not min_area <= area_work <= max_area:
                 continue
@@ -248,8 +262,40 @@ class BlueberryDetector:
             if perimeter == 0:
                 continue
             circularity = 4.0 * np.pi * area_work / (perimeter * perimeter)
-            if circularity < cfg.min_circularity:
+
+            # 1. Solidity (low for crescent / banana shapes)
+            hull_area = float(cv2.contourArea(cv2.convexHull(contour)))
+            solidity = area_work / hull_area if hull_area > 0 else 0.0
+
+            # 2. Rotation-invariant aspect ratio (high for thin banana shadows)
+            _, (rw, rh), _ = cv2.minAreaRect(contour)
+            aspect_ratio = max(rw, rh) / max(min(rw, rh), 1e-6)
+
+            # 3. Interior high-frequency texture (low for smooth table shadows)
+            x, y, w, h = cv2.boundingRect(contour)
+            blob_mask = np.zeros((h, w), dtype=np.uint8)
+            cv2.drawContours(blob_mask, [contour - [x, y]], -1, 255, thickness=cv2.FILLED)
+            interior = cv2.erode(blob_mask, erode_k)
+            # Fall back to full blob only if a very thin candidate vanishes under erosion.
+            sample_mask = interior > 0 if np.count_nonzero(interior) >= 20 else blob_mask > 0
+            texture = float(np.mean(high_freq[y : y + h, x : x + w][sample_mask]))
+
+            if (
+                circularity < cfg.min_circularity
+                or solidity < cfg.min_solidity
+                or aspect_ratio > cfg.max_aspect_ratio
+                or texture < cfg.min_texture
+            ):
+                print(
+                    f"  [skip #{i}] circ={circularity:.2f}, sol={solidity:.2f}, "
+                    f"ar={aspect_ratio:.2f}, tex={texture:.2f}"
+                )
                 continue
+
+            print(
+                f"  [KEEP #{i}] circ={circularity:.2f}, sol={solidity:.2f}, "
+                f"ar={aspect_ratio:.2f}, tex={texture:.2f}"
+            )
 
             moments = cv2.moments(contour)
             if moments["m00"] == 0:
@@ -257,7 +303,6 @@ class BlueberryDetector:
 
             cx = int(round((moments["m10"] / moments["m00"]) * inv_scale))
             cy = int(round((moments["m01"] / moments["m00"]) * inv_scale))
-            x, y, w, h = cv2.boundingRect(contour)
             box = (
                 int(round(x * inv_scale)),
                 int(round(y * inv_scale)),
