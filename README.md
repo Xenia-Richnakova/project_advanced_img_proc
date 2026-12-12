@@ -81,3 +81,18 @@ python plot_comparison.py \
   --labels "Config 1 (Baseline)" "Config 2 (Tuned)" "Config 3 (Recall)" \
   --output parameter_comparison.png
 
+# 2. Algorithm
+## Try on single one
+python blueberry_detector_alg2.py --image gt_images/75_4.jpg --verbose
+
+## Create masks
+python blueberry_detector_alg2.py --folder gt_images --save-masks alg2_masks
+
+## Evaluate
+python evaluate_gt.py --images gt_images --masks gt_masks --pred-masks alg2_masks --csv results_alg2.csv | tee results_alg2_summary.txt
+
+## Evalution graph
+python plot_comparison.py \
+  --files ./evaluation/Algorithm2/results_alg2_params_1.txt ./evaluation/Algorithm2/results_alg2_params_2.txt ./evaluation/Algorithm2/results_alg2_params_3.txt \
+  --labels "Config 1" "Config 2" "Config 3" \
+  --output parameter_comparison.png

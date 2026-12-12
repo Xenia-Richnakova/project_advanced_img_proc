@@ -24,7 +24,7 @@ import napari
 import numpy as np
 from qtpy.QtWidgets import QApplication
 
-from blueberry_detector import BlueberryDetector, DetectionResult
+from ALG1_blueberry_detector import BlueberryDetector, DetectionResult
 
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}

@@ -279,7 +279,7 @@ def evaluate_dataset(
 
     detector = None
     if pred_masks_dir is None:
-        from blueberry_detector import BlueberryDetector
+        from ALG1_blueberry_detector import BlueberryDetector
 
         detector = BlueberryDetector()
 
