@@ -40,23 +40,26 @@ class BlueberryDetectorConfig:
 
     # Blueberry segmentation relative to dough (65th percentile inside muffin):
     # Blueberries are both much darker (lower L) and less yellow/brown (lower b).
-    min_l_drop: float = 35.0
-    min_b_drop: float = 12.0
-    max_berry_l: int = 95
+    # These thresholds are intentionally permissive: glossy highlights and
+    # partially visible blueberries can be lighter and less blue than the
+    # darkest berry pixels.
+    min_l_drop: float = 30.0
+    min_b_drop: float = 9.0
+    max_berry_l: int = 110
 
     # Morphology at working resolution (work_max_dim).
-    close_kernel: int = 5
-    open_kernel: int = 9
+    close_kernel: int = 7
+    open_kernel: int = 7
 
     # Shape filtering (area expressed as a fraction of total muffin area).
-    min_area_ratio: float = 0.008
+    min_area_ratio: float = 0.006
     max_area_ratio: float = 0.30
-    min_circularity: float = 0.18
+    min_circularity: float = 0.14
 
     # Shadow rejection: crescent shape + matte surface texture
-    min_solidity: float = 0.72
-    max_aspect_ratio: float = 4.0
-    min_texture: float = 2.5
+    min_solidity: float = 0.62
+    max_aspect_ratio: float = 5.0
+    min_texture: float = 1.8
 
 
 @dataclass(frozen=True)
