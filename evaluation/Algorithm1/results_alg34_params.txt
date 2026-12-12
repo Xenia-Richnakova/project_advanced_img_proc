@@ -27,3 +27,17 @@
     min_solidity: float = 0.50
     max_aspect_ratio: float = 6.0
     min_texture: float = 1.0
+
+=== Dataset Summary ===
+Evaluated images          : 34
+Global Binary IoU         : 0.4875
+Mean Per-Image IoU        : 0.5132
+Mean Matched Instance IoU : 0.7232
+Mask mAP@0.50             : 0.5537
+Mask mAP@0.75             : 0.1332
+Mask mAP@[0.50:0.95]      : 0.2149
+Instance P / R / F1 (@.50): 0.6718 / 0.6567 / 0.6642
+Pixel Accuracy (full img) : 0.9708
+Pixel Accuracy (muffin)   : 0.8671
+Exact-Count Accuracy      : 0.4118
+Count MAE (berries/img)   : 0.7941

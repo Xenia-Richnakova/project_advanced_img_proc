@@ -59,5 +59,25 @@ python blueberry_detector.py --folder dataset --ground-truth ground_truth.csv
 Useful experiment parameters are `--hue-min`, `--hue-max`, `--min-area`,
 `--max-area`, `--min-circularity` and `--kernel`.
 
+## Create Ground Truth images
+python annotate_gt.py --images gt_images --masks gt_masks
+
+## List ground truth masks
+```bash
+python -c "import cv2, numpy as np, pathlib; [print(p.name, np.unique(cv2.imread(str(p), -1))) for p in sorted(pathlib.Path('gt_masks').glob('*.png'))]"
+```
+
+
+# 1. Algorithm
+
 ## Evaluation with metrics IoU, mAP, Accuracy
+```bash
 python evaluate_gt.py --images gt_images --masks gt_masks --csv results_alg1.csv
+```
+
+## Evalution graph
+python plot_comparison.py \
+  --files ./evaluation/Algorithm1/results_alg1_params_1.txt ./evaluation/Algorithm1/results_alg1_params_2.txt ./evaluation/Algorithm1/results_alg1_params_3.txt \
+  --labels "Config 1 (Baseline)" "Config 2 (Tuned)" "Config 3 (Recall)" \
+  --output parameter_comparison.png
+

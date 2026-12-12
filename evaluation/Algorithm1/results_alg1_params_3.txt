@@ -1,0 +1,33 @@
+    work_max_dim: int = 1024
+
+    muffin_chroma_min: float = 10.0
+    muffin_kernel: int = 15
+
+    min_l_drop: float = 18.0
+    min_b_drop: float = 6.5
+    max_berry_l: int = 95
+
+    close_kernel: int = 5
+    open_kernel: int = 5
+
+    min_area_ratio: float = 0.0035
+    max_area_ratio: float = 0.30
+    min_circularity: float = 0.11
+
+    min_solidity: float = 0.55
+    max_aspect_ratio: float = 4.0
+    min_texture: float = 4.2
+
+=== Dataset Summary ===
+Evaluated images          : 41
+Global Binary IoU         : 0.6150
+Mean Per-Image IoU        : 0.5906
+Mean Matched Instance IoU : 0.7292
+Mask mAP@0.50             : 0.5722
+Mask mAP@0.75             : 0.1326
+Mask mAP@[0.50:0.95]      : 0.2353
+Instance P / R / F1 (@.50): 0.7535 / 0.6564 / 0.7016
+Pixel Accuracy (full img) : 0.9771
+Pixel Accuracy (muffin)   : 0.8911
+Exact-Count Accuracy      : 0.4146
+Count MAE (berries/img)   : 1.0488
