@@ -58,3 +58,6 @@ python blueberry_detector.py --folder dataset --ground-truth ground_truth.csv
 
 Useful experiment parameters are `--hue-min`, `--hue-max`, `--min-area`,
 `--max-area`, `--min-circularity` and `--kernel`.
+
+## Evaluation with metrics IoU, mAP, Accuracy
+python evaluate_gt.py --images gt_images --masks gt_masks --csv results_alg1.csv
