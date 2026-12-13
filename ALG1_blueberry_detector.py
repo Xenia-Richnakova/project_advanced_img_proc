@@ -37,20 +37,20 @@ class BlueberryDetectorConfig:
     muffin_chroma_min: float = 10.0
     muffin_kernel: int = 15
 
-    min_l_drop: float = 18.0
-    min_b_drop: float = 6.5
+    min_l_drop: float = 22.0
+    min_b_drop: float = 7.0
     max_berry_l: int = 95
 
     close_kernel: int = 5
     open_kernel: int = 5
 
-    min_area_ratio: float = 0.0035
+    min_area_ratio: float = 0.005
     max_area_ratio: float = 0.30
-    min_circularity: float = 0.11
+    min_circularity: float = 0.14
 
-    min_solidity: float = 0.55
-    max_aspect_ratio: float = 4.0
-    min_texture: float = 4.2
+    min_solidity: float = 0.60
+    max_aspect_ratio: float = 3.5
+    min_texture: float = 3.8
 
 
 @dataclass(frozen=True)

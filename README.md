@@ -60,7 +60,9 @@ Useful experiment parameters are `--hue-min`, `--hue-max`, `--min-area`,
 `--max-area`, `--min-circularity` and `--kernel`.
 
 ## Create Ground Truth images
+```bash
 python annotate_gt.py --images gt_images --masks gt_masks
+```
 
 ## List ground truth masks
 ```bash
@@ -76,23 +78,47 @@ python evaluate_gt.py --images gt_images --masks gt_masks --csv results_alg1.csv
 ```
 
 ## Evalution graph
+```bash
 python plot_comparison.py \
   --files ./evaluation/Algorithm1/results_alg1_params_1.txt ./evaluation/Algorithm1/results_alg1_params_2.txt ./evaluation/Algorithm1/results_alg1_params_3.txt \
   --labels "Config 1 (Baseline)" "Config 2 (Tuned)" "Config 3 (Recall)" \
   --output parameter_comparison.png
+```  
 
 # 2. Algorithm
 ## Try on single one
+```bash
 python blueberry_detector_alg2.py --image gt_images/75_4.jpg --verbose
+```
 
 ## Create masks
+```bash
 python blueberry_detector_alg2.py --folder gt_images --save-masks alg2_masks
+```
 
 ## Evaluate
+```bash
 python evaluate_gt.py --images gt_images --masks gt_masks --pred-masks alg2_masks --csv results_alg2.csv | tee results_alg2_summary.txt
+```
+
+## See results
+```bash
+.venv/bin/python batch_blueberry_results_alg2.py \
+    --input dataset_updated \
+    --match-folder gt_images \
+    --output results_alg2 \
+    --no-viewer
+```
 
 ## Evalution graph
+```bash
 python plot_comparison.py \
   --files ./evaluation/Algorithm2/results_alg2_params_1.txt ./evaluation/Algorithm2/results_alg2_params_2.txt ./evaluation/Algorithm2/results_alg2_params_3.txt \
   --labels "Config 1" "Config 2" "Config 3" \
   --output parameter_comparison.png
+```
+
+## Comparison of 2 best tries from both algorithms
+```bash
+python plot_best_comparison.py
+```
