@@ -88,12 +88,12 @@ python plot_comparison.py \
 # 2. Algorithm
 ## Try on single one
 ```bash
-python blueberry_detector_alg2.py --image gt_images/75_4.jpg --verbose
+python ALG2_blueberry_detector.py --image gt_images/75_4.jpg --verbose
 ```
 
 ## Create masks
 ```bash
-python blueberry_detector_alg2.py --folder gt_images --save-masks alg2_masks
+python ALG2_blueberry_detector.py --folder gt_images --save-masks alg2_masks
 ```
 
 ## Evaluate
