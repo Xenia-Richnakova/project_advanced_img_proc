@@ -65,10 +65,20 @@ python plot_comparison.py \
   --output parameter_comparison.png
 ```  
 
+## See visually the results
+```bash
+python batch_blueberry_results.py --input gt_images --output results_ALG1 --no-viewer
+```
+
 # 2. Algorithm
 ## Try on single one
 ```bash
 python ALG2_blueberry_detector.py --image gt_images/75_4.jpg --verbose
+```
+
+## See visually the results
+```bash
+python batch_blueberry_results_alg2.py --no-viewer
 ```
 
 ## Create masks

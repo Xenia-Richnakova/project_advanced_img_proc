@@ -12,7 +12,7 @@ detections can be inspected with mask opacity set to 0.25.
 """
 
 from __future__ import annotations
-
+import time
 import argparse
 import csv
 from dataclasses import dataclass
@@ -154,4 +154,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    start = time.time()
     main()
+    print(f"Elapsed time: {time.time() - start:.2f} seconds")

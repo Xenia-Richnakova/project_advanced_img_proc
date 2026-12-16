@@ -10,7 +10,7 @@ Example::
 """
 
 from __future__ import annotations
-
+import time
 import argparse
 import csv
 from dataclasses import dataclass
@@ -143,7 +143,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--input", type=Path, default=Path("dataset_updated"))
     parser.add_argument("--match-folder", type=Path, default=Path("gt_images"))
-    parser.add_argument("--output", type=Path, default=Path("results_alg2"))
+    parser.add_argument("--output", type=Path, default=Path("results_ALG2"))
     parser.add_argument(
         "--opacity",
         type=float,
@@ -181,4 +181,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    start = time.time()
     main()
+    print(f"Elapsed time: {time.time() - start:.2f} seconds")
