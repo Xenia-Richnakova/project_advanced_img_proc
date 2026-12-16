@@ -15,11 +15,11 @@ Examples
 --------
 Inspect one image and all intermediate stages in Napari::
 
-    python blueberry_detector_alg2.py --image gt_images/38_5.jpg --verbose
+    python ALG2_blueberry_detector.py --image gt_images/38_5.jpg --verbose
 
 Generate integer PNG instance masks for all images (for evaluate_gt.py)::
 
-    python blueberry_detector_alg2.py --folder gt_images --save-masks alg2_masks
+    python ALG2_blueberry_detector.py --folder gt_images --save-masks alg2_masks
 """
 
 from __future__ import annotations

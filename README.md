@@ -30,35 +30,6 @@ The first number defaults to `01`; change it if you want to start at `02`.
 The tool preserves the original extension and refuses to overwrite an existing
 file.
 
-## Blueberry detector
-
-The object-oriented [blueberry_detector.py](./blueberry_detector.py) detects
-blueberry-like blue/purple regions using HSV segmentation, morphology and
-contour filtering.
-
-Run the visual demo:
-
-```bash
-python blueberry_detector.py --image path/to/muffin.jpg
-```
-
-For evaluation, create `ground_truth.csv`:
-
-```csv
-image,count
-01_OK.jpg,7
-02_ERROR.jpg,3
-```
-
-Then run:
-
-```bash
-python blueberry_detector.py --folder dataset --ground-truth ground_truth.csv
-```
-
-Useful experiment parameters are `--hue-min`, `--hue-max`, `--min-area`,
-`--max-area`, `--min-circularity` and `--kernel`.
-
 ## Create Ground Truth images
 ```bash
 python annotate_gt.py --images gt_images --masks gt_masks
@@ -71,6 +42,15 @@ python -c "import cv2, numpy as np, pathlib; [print(p.name, np.unique(cv2.imread
 
 
 # 1. Algorithm
+
+## Try on a single image
+```bash
+python ALG1_blueberry_detector.py --image gt_images/75_4.jpg
+```
+
+Napari opens with the original image, the muffin region, the raw mask, the
+cleaned blueberry mask and the final detections. The cleaned mask is shown as
+a colored labels layer, like the masks created by `annotate_gt.py`.
 
 ## Evaluation with metrics IoU, mAP, Accuracy
 ```bash

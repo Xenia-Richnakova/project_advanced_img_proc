@@ -378,7 +378,13 @@ class NapariDemo:
         viewer.add_image(self.result.image, name="Original")
         viewer.add_image(self.result.muffin_mask, name="1. Muffin ROI", colormap="yellow", opacity=0.25, visible=False)
         viewer.add_image(self.result.raw_berry_mask, name="2. Raw berry mask", colormap="magenta", opacity=0.45, visible=False)
-        viewer.add_image(self.result.mask, name="3. Cleaned berry mask", colormap="cyan", opacity=0.55)
+        # Use a labels layer so the predicted blueberries are colored in the
+        # same categorical-mask style as the manually painted ground truth.
+        viewer.add_labels(
+            self.result.mask.astype(np.int32),
+            name="3. Cleaned berry mask",
+            opacity=0.55,
+        )
         viewer.add_image(BlueberryDetector.annotate(self.result), name="4. Detections")
         napari.run()
 
